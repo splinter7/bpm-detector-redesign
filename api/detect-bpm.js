@@ -87,7 +87,12 @@ export default async function handler(req, res) {
     const context = new AudioContext();
     const audioBuffer = await decodeAudioData(context, buffer);
     const { tempo } = calcTempoFromBuffer(audioBuffer);
-    res.status(200).json({ bpm: Number(tempo) });
+    res.status(200).json({
+      bpm: Number(tempo),
+      duration: audioBuffer.duration,
+      sampleRate: audioBuffer.sampleRate,
+      numberOfChannels: audioBuffer.numberOfChannels,
+    });
   } catch (err) {
     const message = err.message || "Failed to detect BPM";
     res.status(400).json({ error: message });

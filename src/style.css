@@ -93,6 +93,34 @@ main {
   color: #71717a;
 }
 
+.progress-container {
+  padding: 1rem 1.5rem;
+  background: #18181b;
+  border-radius: 12px;
+  border: 1px solid #27272a;
+}
+
+.progress-track {
+  height: 8px;
+  background: #27272a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #7c3aed, #a78bfa);
+  border-radius: 4px;
+  transition: width 0.25s ease-out;
+}
+
+.progress-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: #a1a1aa;
+}
+
 .result {
   padding: 1.25rem 1.5rem;
   background: #18181b;
@@ -119,6 +147,32 @@ main {
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
   color: #71717a;
+}
+
+.result-meta {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid #27272a;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.result-meta-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+.result-meta-item dt {
+  margin: 0;
+  color: #71717a;
+  font-weight: 400;
+}
+
+.result-meta-item dd {
+  margin: 0;
+  color: #e4e4e7;
 }
 
 .status {

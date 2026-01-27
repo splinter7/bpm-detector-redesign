@@ -21,10 +21,44 @@ const useServerCheckbox = document.getElementById("useServer");
 const result = document.getElementById("result");
 const resultBpm = document.getElementById("resultBpm");
 const resultBeats = document.getElementById("resultBeats");
+const resultDuration = document.getElementById("resultDuration");
+const resultSampleRate = document.getElementById("resultSampleRate");
+const resultChannels = document.getElementById("resultChannels");
 const statusEl = document.getElementById("status");
 const errorEl = document.getElementById("error");
+const progressContainer = document.getElementById("progressContainer");
+const progressBar = document.getElementById("progressBar");
+const progressFill = document.getElementById("progressFill");
+const progressStatus = document.getElementById("progressStatus");
+
+function setProgress(percent, statusText) {
+  const pct = Math.min(100, Math.max(0, percent));
+  progressFill.style.width = `${pct}%`;
+  progressBar.setAttribute("aria-valuenow", Math.round(pct));
+  if (statusText != null) progressStatus.textContent = statusText;
+}
+
+function formatDuration(seconds) {
+  if (seconds == null || !Number.isFinite(seconds)) return "—";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function showProgressBar() {
+  progressContainer.hidden = false;
+  statusEl.hidden = true;
+  errorEl.hidden = true;
+  result.hidden = true;
+  setProgress(0, "Processing…");
+}
+
+function hideProgressBar() {
+  progressContainer.hidden = true;
+}
 
 function showStatus(msg) {
+  progressContainer.hidden = true;
   statusEl.textContent = msg;
   statusEl.hidden = false;
   errorEl.hidden = true;
@@ -36,15 +70,21 @@ function showError(msg) {
   errorEl.hidden = false;
   statusEl.hidden = true;
   result.hidden = true;
+  progressContainer.hidden = true;
 }
 
-function showResult(tempo, beats = []) {
+function showResult(tempo, beats = [], meta = {}) {
   resultBpm.textContent = Math.round(tempo);
   resultBeats.textContent =
     beats.length > 0 ? `${beats.length} beats detected` : "";
+  resultDuration.textContent = formatDuration(meta.duration);
+  resultSampleRate.textContent =
+    meta.sampleRate != null ? `${Number(meta.sampleRate).toLocaleString()} Hz` : "—";
+  resultChannels.textContent = meta.numberOfChannels != null ? meta.numberOfChannels : "—";
   result.hidden = false;
   statusEl.hidden = true;
   errorEl.hidden = true;
+  progressContainer.hidden = true;
 }
 
 function clearMessages() {
@@ -67,36 +107,82 @@ function validateFile(file) {
   return true;
 }
 
-async function processFileOnServer(file) {
-  const form = new FormData();
-  form.append("audio", file);
-  const res = await fetch("/api/detect-bpm", {
-    method: "POST",
-    body: form,
+function processFileOnServer(file) {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append("audio", file);
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.addEventListener("progress", (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 80);
+        setProgress(pct, "Uploading…");
+      } else {
+        setProgress(40, "Uploading…");
+      }
+    });
+
+    xhr.addEventListener("load", () => {
+      setProgress(85, "Analyzing on server…");
+      try {
+        const data = JSON.parse(xhr.responseText);
+        if (xhr.status >= 200 && xhr.status < 300) {
+          setProgress(100, "Done");
+          resolve({
+            bpm: data.bpm,
+            duration: data.duration,
+            sampleRate: data.sampleRate,
+            numberOfChannels: data.numberOfChannels,
+          });
+        } else {
+          reject(new Error(data.error || "Server error"));
+        }
+      } catch {
+        reject(new Error("Invalid server response"));
+      }
+    });
+
+    xhr.addEventListener("error", () => reject(new Error("Network error")));
+    xhr.addEventListener("abort", () => reject(new Error("Upload cancelled")));
+
+    xhr.open("POST", "/api/detect-bpm");
+    xhr.send(form);
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Server error");
-  showResult(data.bpm, []);
 }
 
 async function processFile(file) {
   const useServer = useServerCheckbox?.checked ?? false;
   if (!validateFile(file, useServer)) return;
   clearMessages();
-  showStatus(useServer ? "Sending to server…" : "Processing…");
+  showProgressBar();
   dropPrompt.textContent = file.name;
 
   try {
     if (useServer) {
-      await processFileOnServer(file);
+      const data = await processFileOnServer(file);
+      showResult(data.bpm, [], {
+        duration: data.duration,
+        sampleRate: data.sampleRate,
+        numberOfChannels: data.numberOfChannels,
+      });
       return;
     }
+
+    setProgress(5, "Reading file…");
     const arrayBuffer = await file.arrayBuffer();
+    setProgress(25, "Decoding audio…");
+
     const context = new (window.AudioContext || window.webkitAudioContext)();
     const buffer = await context.decodeAudioData(arrayBuffer);
+    setProgress(70, "Detecting BPM…");
 
     const { tempo, beats } = calcTempoFromBuffer(buffer);
-    showResult(tempo, beats);
+    setProgress(100, "Done");
+    showResult(tempo, beats, {
+      duration: buffer.duration,
+      sampleRate: buffer.sampleRate,
+      numberOfChannels: buffer.numberOfChannels,
+    });
   } catch (err) {
     const message =
       err.message ||

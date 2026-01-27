@@ -14,7 +14,7 @@
       </header>
 
       <main>
-        <div class="mode-option">
+        <div class="mode-option" hidden>
           <label class="mode-label">
             <input type="checkbox" id="useServer" />
             <span>Analyze on server (max 4 MB) — file will be sent to the server</span>
@@ -26,10 +26,22 @@
           <p class="drop-hint">MP3, WAV, and other formats supported. For best results use a clip with a clear beat (at least a few seconds).</p>
         </div>
 
+        <div class="progress-container" id="progressContainer" hidden>
+          <div class="progress-track" role="progressbar" id="progressBar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-status" id="progressStatus">Processing…</p>
+        </div>
+
         <div class="result" id="result" hidden>
           <p class="result-label">Detected tempo</p>
           <p class="result-bpm" id="resultBpm">—</p>
           <p class="result-beats" id="resultBeats"></p>
+          <dl class="result-meta" id="resultMeta" aria-label="Track info">
+            <div class="result-meta-item"><dt>Duration</dt><dd id="resultDuration">—</dd></div>
+            <div class="result-meta-item"><dt>Sample rate</dt><dd id="resultSampleRate">—</dd></div>
+            <div class="result-meta-item"><dt>Channels</dt><dd id="resultChannels">—</dd></div>
+          </dl>
         </div>
 
         <div class="status" id="status" role="status" aria-live="polite" hidden></div>
