@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BPM Detector</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>BPM Detector</h1>
+        <p class="subtitle">Analyze an audio file to detect its tempo. Processing happens in your browser; nothing is uploaded.</p>
+      </header>
+
+      <main>
+        <div class="mode-option">
+          <label class="mode-label">
+            <input type="checkbox" id="useServer" />
+            <span>Analyze on server (max 4 MB) — file will be sent to the server</span>
+          </label>
+        </div>
+        <div class="drop-zone" id="dropZone" tabindex="0">
+          <input type="file" id="fileInput" accept="audio/*" hidden />
+          <p class="drop-prompt" id="dropPrompt">Drop an audio file here, or click to choose</p>
+          <p class="drop-hint">MP3, WAV, and other formats supported. For best results use a clip with a clear beat (at least a few seconds).</p>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <p class="result-label">Detected tempo</p>
+          <p class="result-bpm" id="resultBpm">—</p>
+          <p class="result-beats" id="resultBeats"></p>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+        <div class="error" id="error" role="alert" hidden></div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
