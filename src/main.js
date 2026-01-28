@@ -1,4 +1,5 @@
 import { calcTempoFromBuffer } from "./bpm.js";
+import { createAudioVisualizer } from "./audio-visualizer.js";
 
 const MAX_SIZE_MB = 15;
 const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
@@ -18,6 +19,7 @@ const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
 const dropPrompt = document.getElementById("dropPrompt");
 const useServerCheckbox = document.getElementById("useServer");
+const resultRow = document.getElementById("resultRow");
 const result = document.getElementById("result");
 const resultBpm = document.getElementById("resultBpm");
 const resultBeats = document.getElementById("resultBeats");
@@ -30,6 +32,12 @@ const progressContainer = document.getElementById("progressContainer");
 const progressBar = document.getElementById("progressBar");
 const progressFill = document.getElementById("progressFill");
 const progressStatus = document.getElementById("progressStatus");
+const audioVisualizerMount = document.getElementById("audioVisualizerMount");
+
+const audioVisualizer = createAudioVisualizer(audioVisualizerMount, {
+  barColor: "#a78bfa",
+  durationEl: resultDuration,
+});
 
 function setProgress(percent, statusText) {
   const pct = Math.min(100, Math.max(0, percent));
@@ -49,7 +57,7 @@ function showProgressBar() {
   progressContainer.hidden = false;
   statusEl.hidden = true;
   errorEl.hidden = true;
-  result.hidden = true;
+  resultRow.hidden = true;
   setProgress(0, "Processing…");
 }
 
@@ -62,14 +70,14 @@ function showStatus(msg) {
   statusEl.textContent = msg;
   statusEl.hidden = false;
   errorEl.hidden = true;
-  result.hidden = true;
+  resultRow.hidden = true;
 }
 
 function showError(msg) {
   errorEl.textContent = msg;
   errorEl.hidden = false;
   statusEl.hidden = true;
-  result.hidden = true;
+  resultRow.hidden = true;
   progressContainer.hidden = true;
 }
 
@@ -79,12 +87,16 @@ function showResult(tempo, beats = [], meta = {}) {
     beats.length > 0 ? `${beats.length} beats detected` : "";
   resultDuration.textContent = formatDuration(meta.duration);
   resultSampleRate.textContent =
-    meta.sampleRate != null ? `${Number(meta.sampleRate).toLocaleString()} Hz` : "—";
-  resultChannels.textContent = meta.numberOfChannels != null ? meta.numberOfChannels : "—";
-  result.hidden = false;
+    meta.sampleRate != null
+      ? `${Number(meta.sampleRate).toLocaleString()} Hz`
+      : "—";
+  resultChannels.textContent =
+    meta.numberOfChannels != null ? meta.numberOfChannels : "—";
+  resultRow.hidden = false;
   statusEl.hidden = true;
   errorEl.hidden = true;
   progressContainer.hidden = true;
+  audioVisualizer.setDuration(meta.duration);
 }
 
 function clearMessages() {
@@ -95,13 +107,18 @@ function clearMessages() {
 function validateFile(file) {
   const type = file.type?.toLowerCase();
   const allowed =
-    type && ALLOWED_TYPES.some((t) => type.includes(t.split("/")[1]) || type === t);
+    type &&
+    ALLOWED_TYPES.some((t) => type.includes(t.split("/")[1]) || type === t);
   if (!allowed && !file.name.match(/\.(mp3|wav|webm|ogg|flac|m4a)$/i)) {
-    showError("Unsupported file type. Please use MP3, WAV, WebM, OGG, or FLAC.");
+    showError(
+      "Unsupported file type. Please use MP3, WAV, WebM, OGG, or FLAC.",
+    );
     return false;
   }
   if (file.size > MAX_SIZE_BYTES) {
-    showError(`File is larger than ${MAX_SIZE_MB} MB. Use a shorter clip for stability.`);
+    showError(
+      `File is larger than ${MAX_SIZE_MB} MB. Use a shorter clip for stability.`,
+    );
     return false;
   }
   return true;
@@ -154,6 +171,8 @@ async function processFile(file) {
   const useServer = useServerCheckbox?.checked ?? false;
   if (!validateFile(file, useServer)) return;
   clearMessages();
+  resultRow.hidden = true;
+  audioVisualizer.setFile(file);
   showProgressBar();
   dropPrompt.textContent = file.name;
 

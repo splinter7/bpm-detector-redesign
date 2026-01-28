@@ -33,15 +33,18 @@
           <p class="progress-status" id="progressStatus">Processing…</p>
         </div>
 
-        <div class="result" id="result" hidden>
-          <p class="result-label">Detected tempo</p>
-          <p class="result-bpm" id="resultBpm">—</p>
-          <p class="result-beats" id="resultBeats"></p>
-          <dl class="result-meta" id="resultMeta" aria-label="Track info">
-            <div class="result-meta-item"><dt>Duration</dt><dd id="resultDuration">—</dd></div>
-            <div class="result-meta-item"><dt>Sample rate</dt><dd id="resultSampleRate">—</dd></div>
-            <div class="result-meta-item"><dt>Channels</dt><dd id="resultChannels">—</dd></div>
-          </dl>
+        <div class="result-row" id="resultRow" hidden>
+          <div class="result" id="result">
+            <p class="result-label">Detected tempo</p>
+            <p class="result-bpm" id="resultBpm">—</p>
+            <p class="result-beats" id="resultBeats"></p>
+            <dl class="result-meta" id="resultMeta" aria-label="Track info">
+              <div class="result-meta-item"><dt>Duration</dt><dd id="resultDuration">—</dd></div>
+              <div class="result-meta-item"><dt>Sample rate</dt><dd id="resultSampleRate">—</dd></div>
+              <div class="result-meta-item"><dt>Channels</dt><dd id="resultChannels">—</dd></div>
+            </dl>
+          </div>
+          <div id="audioVisualizerMount"></div>
         </div>
 
         <div class="status" id="status" role="status" aria-live="polite" hidden></div>

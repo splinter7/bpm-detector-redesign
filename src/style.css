@@ -11,12 +11,40 @@ body {
   background: #0f0f12;
   color: #e4e4e7;
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 .app {
-  max-width: 32rem;
+  max-width: 42rem;
   margin: 0 auto;
   padding: 2rem 1rem;
+  width: 100%;
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.result-row[hidden] {
+  display: none !important;
+}
+
+.result-row .result {
+  min-width: 0;
+}
+
+.result-row #audioVisualizerMount {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.result-row .player-container {
+  height: 100%;
+  min-height: 0;
 }
 
 header {
@@ -91,6 +119,96 @@ main {
   margin: 0;
   font-size: 0.8125rem;
   color: #71717a;
+}
+
+.player-container {
+  padding: 1rem 1.25rem;
+  background: #18181b;
+  border-radius: 12px;
+  border: 1px solid #27272a;
+}
+
+.result-row .player-container {
+  padding: 0.75rem 1rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.visualizer-wrap {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.result-row .visualizer-wrap {
+  max-width: 180px;
+  margin: 0;
+}
+
+.visualizer-canvas-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.visualizer-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #0f0f12;
+  border-radius: 50%;
+}
+
+.player-btn-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #a78bfa);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.player-btn-center:hover {
+  background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.5);
+}
+
+.player-btn-center:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.result-row .player-btn-center {
+  width: 44px;
+  height: 44px;
+}
+
+.result-row .player-btn-center:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.player-btn-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  margin-left: 2px;
+}
+
+.result-row .player-btn-icon {
+  font-size: 1rem;
+}
+
+.player-btn-center:not([aria-label="Play"]) .player-btn-icon {
+  margin-left: 0;
 }
 
 .progress-container {
@@ -198,4 +316,112 @@ main {
 
 .hidden {
   display: none !important;
+}
+
+/* Responsive: stack result row and tighten spacing below ~36rem */
+@media (max-width: 36rem) {
+  .app {
+    padding: 1.25rem 0.75rem;
+  }
+
+  header {
+    margin-bottom: 1.5rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+  }
+
+  main {
+    gap: 1rem;
+  }
+
+  .drop-zone {
+    padding: 1.5rem 1rem;
+  }
+
+  .drop-prompt {
+    font-size: 0.9375rem;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .drop-hint {
+    font-size: 0.75rem;
+  }
+
+  .result-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .result-row #audioVisualizerMount {
+    justify-content: center;
+    min-height: 180px;
+  }
+
+  .result-row .player-container {
+    height: auto;
+    justify-content: center;
+  }
+
+  .result-row .visualizer-wrap {
+    max-width: 200px;
+    margin: 0 auto;
+  }
+
+  .result {
+    padding: 1rem 1.25rem;
+  }
+
+  .result-bpm {
+    font-size: 2rem;
+  }
+
+  .result-meta {
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+  }
+
+  .result-meta-item {
+    font-size: 0.8125rem;
+  }
+
+  .progress-container {
+    padding: 0.75rem 1rem;
+  }
+
+  .progress-status {
+    font-size: 0.8125rem;
+  }
+
+  .status,
+  .error {
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Very small screens: smaller BPM and touch-friendly spacing */
+@media (max-width: 22rem) {
+  .app {
+    padding: 1rem 0.5rem;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  .result-bpm {
+    font-size: 1.75rem;
+  }
+
+  .result-row .player-btn-center {
+    width: 48px;
+    height: 48px;
+  }
 }
