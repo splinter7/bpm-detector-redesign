@@ -16,7 +16,7 @@ export function calcTempoFromSamples(channelData, sampleRate) {
     throw new Error("No audio data provided.");
   }
 
-  const downsampleFactor = Math.floor(sampleRate / TARGET_SAMPLE_RATE);
+  const downsampleFactor = Math.max(1, Math.floor(sampleRate / TARGET_SAMPLE_RATE));
   if (downsampleFactor > 1) {
     const downsampledData = [];
     for (let i = 0; i < audioData.length; i += downsampleFactor) {
@@ -25,7 +25,17 @@ export function calcTempoFromSamples(channelData, sampleRate) {
     audioData = downsampledData;
   }
 
-  const mt = new MusicTempo(audioData);
+  // music-tempo's defaults assume 44.1 kHz. Scale them to the rate we actually pass in,
+  // or the hop and FFT window describe the wrong durations and the tempo is skewed.
+  const effectiveRate = sampleRate / downsampleFactor;
+  const hopSize = Math.max(1, Math.round(effectiveRate * 0.01)); // 10 ms
+  const bufferSize = 2 ** Math.round(Math.log2((2048 * effectiveRate) / 44100));
+
+  const mt = new MusicTempo(audioData, {
+    hopSize,
+    bufferSize,
+    timeStep: hopSize / effectiveRate,
+  });
 
   if (!mt.tempo) {
     throw new Error(
