@@ -4,3 +4,4 @@ dist/bundled.js
 dist/bpm.js
 build/
 audio/*.mp3
+.pipeline/

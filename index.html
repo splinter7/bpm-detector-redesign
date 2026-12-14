@@ -3,54 +3,150 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fafaf7" />
     <title>BPM Detector</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='3'%20y='11'%20width='58'%20height='42'%20rx='6'%20fill='%23fff'%20stroke='%2316161a'%20stroke-width='4'/%3E%3Ccircle%20cx='21'%20cy='29'%20r='7'%20fill='%23f8954a'%20stroke='%2316161a'%20stroke-width='3'/%3E%3Ccircle%20cx='43'%20cy='29'%20r='7'%20fill='%23f8954a'%20stroke='%2316161a'%20stroke-width='3'/%3E%3Cpath%20d='M17%2053l4-9h22l4%209'%20fill='none'%20stroke='%2316161a'%20stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Inter:wght@400;500;600&amp;family=Kalam&amp;display=swap" />
     <link rel="stylesheet" href="/src/style.css" />
+    <noscript>
+      <style>
+        .tools, .player, #pick, #tempoMessage, #label { display: none !important; }
+        #cassette { cursor: auto !important; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div class="app">
-      <header>
-        <h1>BPM Detector</h1>
-        <p class="subtitle">Analyze an audio file to detect its tempo. Processing happens in your browser; nothing is uploaded.</p>
-      </header>
+    <header>
+      <h1 class="spec"><span class="sr-only">BPM </span><svg class="tag" viewBox="0 0 445.4 200" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd"><path d="M159.6 0.0L166.0 0.0L171.6 2.1L200.0 17.7L241.1 34.0L267.4 46.1L271.6 58.9L275.2 81.6L274.5 100.7L251.1 113.5L233.3 119.9L221.3 122.0L236.2 161.0L240.4 175.9L239.7 179.4L236.2 182.3L229.1 184.4L202.1 188.7L187.2 195.7L173.8 200.0L168.1 200.0L166.0 197.9L170.9 183.0L173.8 163.8L173.8 130.5L168.8 96.5L165.2 85.1L159.6 80.9L157.4 76.6L151.8 59.6L146.8 58.2L144.7 55.3L136.9 24.8L136.9 22.0L141.8 14.2L148.9 7.1ZM322.0 1.4L327.0 4.3L330.5 12.8L346.1 68.1L358.9 28.4L363.1 22.7L373.8 24.1L394.3 31.9L395.0 66.7L397.9 81.6L402.1 94.3L418.4 126.2L429.1 141.8L439.7 153.2L445.4 161.7L444.7 166.7L393.6 200.0L388.7 200.0L384.4 195.0L377.3 175.2L368.8 143.3L363.1 105.0L361.0 108.5L353.2 136.2L348.9 138.3L343.3 136.2L331.2 107.8L331.9 157.4L330.5 175.9L328.4 183.7L263.8 199.3L259.6 200.0L258.2 197.9L260.3 185.1L275.2 144.0L280.9 109.9L280.9 81.6L279.4 70.2L275.9 53.2L269.5 34.0L270.2 31.9L277.3 26.2L306.4 11.3ZM23.4 12.8L40.4 13.5L53.2 24.8L75.9 37.6L100.7 46.8L129.8 55.3L139.0 58.9L148.2 64.5L156.0 86.5L148.2 94.3L139.0 100.7L124.8 107.8L115.6 110.6L114.9 112.1L158.9 122.0L167.4 125.5L168.1 163.8L166.7 170.2L136.2 185.8L115.6 193.6L95.7 198.6L80.9 200.0L70.9 199.3L45.4 192.2L23.4 192.9L18.4 191.5L5.7 131.2L7.8 129.1L14.9 129.8L33.3 142.6L39.7 145.4L40.4 143.3L37.6 136.9L34.0 120.6L31.2 114.9L27.0 110.6L25.5 106.4L18.4 61.0L14.9 56.7L7.8 53.9L5.7 50.4L0.0 22.0L0.7 19.9L5.7 16.3ZM202.1 73.0L202.1 77.3L213.5 105.7L218.4 105.0L230.5 99.3L239.0 94.3L244.0 89.4L244.0 87.2L237.6 83.0ZM67.4 77.3L66.7 79.4L68.8 90.1L73.0 103.5L80.9 102.1L92.2 96.5L100.0 89.4L98.6 86.5L70.9 79.4ZM78.7 127.0L84.4 156.0L111.3 151.1L123.4 144.7L123.4 141.8L121.3 139.7L112.8 135.5L97.2 130.5Z"/></svg><span>Detector</span></h1>
+    </header>
 
-      <main>
-        <div class="mode-option" hidden>
-          <label class="mode-label">
-            <input type="checkbox" id="useServer" />
-            <span>Analyze on server (max 4 MB) — file will be sent to the server</span>
-          </label>
-        </div>
-        <div class="drop-zone" id="dropZone" tabindex="0">
-          <input type="file" id="fileInput" accept="audio/*" hidden />
-          <p class="drop-prompt" id="dropPrompt">Drop an audio file here, or click to choose</p>
-          <p class="drop-hint">MP3, WAV, and other formats supported. For best results use a clip with a clear beat (at least a few seconds).</p>
+    <main>
+      <div id="errorBox">
+        <p id="error" role="alert"></p>
+        <button type="button" id="dismiss" class="icon" aria-label="Dismiss message">✕</button>
+      </div>
+      <label class="check" hidden><input type="checkbox" id="useServer" />Analyse on the server (max 4 MB). The file is sent to the server.</label>
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.webm,.ogg,.flac,.m4a" hidden />
+      <p class="sr-only" id="trackName"></p>
+
+      <div class="stage">
+        <div id="cassette">
+<svg class="cas" viewBox="58 50 1254 796" aria-hidden="true" focusable="false" fill="none" stroke="#16161a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<defs><pattern id="mesh" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M3 3h8v8h-8z" fill="none" stroke="#16161a" stroke-width="1.3"/></pattern></defs>
+<rect x="60" y="52" width="1250" height="792" rx="30" fill="#fff" stroke-width="4"/>
+<path d="M60 575H50V780H60M1310 575H1320V780H1310"/>
+<path d="M74 130V800M1296 130V800M84 140V720M1286 140V720" stroke-width="1.5"/>
+<path d="M128 80H1134M128 104H1134" stroke-width="1.8"/>
+<path d="M122 108V236Q122 250 136 250H1236Q1250 250 1250 236V108" stroke-width="1.5"/>
+<path d="M150 56V104H240V56M162 56V96H228V56M137 108Q188 164 240 108M150 112Q190 146 228 112"/>
+<path d="M1135 56V104H1235V56M1148 56V96H1222V56M1135 108Q1188 164 1244 108M1148 112Q1188 146 1232 112"/>
+<rect x="669" y="127" width="28" height="60" rx="14"/><rect x="676" y="138" width="14" height="34" rx="7" stroke-width="1.5"/><circle cx="683" cy="176" r="7" stroke-width="1.5"/>
+<clipPath id="clipL"><circle id="clipCircleL" cx="425" cy="400" r="300.0"/></clipPath><circle id="packL" cx="425" cy="400" r="300.0" fill="#e6e4e9" stroke-width="3"/><g clip-path="url(#clipL)" stroke="#8f8c97" stroke-width="1.6"><circle cx="425" cy="400" r="140"/><circle cx="425" cy="400" r="146"/><circle cx="425" cy="400" r="152"/><circle cx="425" cy="400" r="158"/><circle cx="425" cy="400" r="164"/><circle cx="425" cy="400" r="170"/><circle cx="425" cy="400" r="176"/><circle cx="425" cy="400" r="182"/><circle cx="425" cy="400" r="188"/><circle cx="425" cy="400" r="194"/><circle cx="425" cy="400" r="200"/><circle cx="425" cy="400" r="206"/><circle cx="425" cy="400" r="212"/><circle cx="425" cy="400" r="218"/><circle cx="425" cy="400" r="224"/><circle cx="425" cy="400" r="230"/><circle cx="425" cy="400" r="236"/><circle cx="425" cy="400" r="242"/><circle cx="425" cy="400" r="248"/><circle cx="425" cy="400" r="254"/><circle cx="425" cy="400" r="260"/><circle cx="425" cy="400" r="266"/><circle cx="425" cy="400" r="272"/><circle cx="425" cy="400" r="278"/><circle cx="425" cy="400" r="284"/><circle cx="425" cy="400" r="290"/></g><circle id="bandL" cx="425" cy="400" r="226.0" stroke-width="3"/><circle id="edgeL" cx="425" cy="400" r="293.0" stroke-width="1.5"/><clipPath id="clipR"><circle id="clipCircleR" cx="950" cy="400" r="152.0"/></clipPath><circle id="packR" cx="950" cy="400" r="152.0" fill="#e6e4e9" stroke-width="3"/><g clip-path="url(#clipR)" stroke="#8f8c97" stroke-width="1.6"><circle cx="950" cy="400" r="140"/><circle cx="950" cy="400" r="146"/><circle cx="950" cy="400" r="152"/><circle cx="950" cy="400" r="158"/><circle cx="950" cy="400" r="164"/><circle cx="950" cy="400" r="170"/><circle cx="950" cy="400" r="176"/><circle cx="950" cy="400" r="182"/><circle cx="950" cy="400" r="188"/><circle cx="950" cy="400" r="194"/><circle cx="950" cy="400" r="200"/><circle cx="950" cy="400" r="206"/><circle cx="950" cy="400" r="212"/><circle cx="950" cy="400" r="218"/><circle cx="950" cy="400" r="224"/><circle cx="950" cy="400" r="230"/><circle cx="950" cy="400" r="236"/><circle cx="950" cy="400" r="242"/><circle cx="950" cy="400" r="248"/><circle cx="950" cy="400" r="254"/><circle cx="950" cy="400" r="260"/><circle cx="950" cy="400" r="266"/><circle cx="950" cy="400" r="272"/><circle cx="950" cy="400" r="278"/><circle cx="950" cy="400" r="284"/><circle cx="950" cy="400" r="290"/></g><circle id="bandR" cx="950" cy="400" r="152.0" stroke-width="3"/><circle id="edgeR" cx="950" cy="400" r="145.0" stroke-width="1.5"/>
+<path id="tapeL" d="M284.2 135.1C119.2 219.1 98 510 98 700C100 730 112 748 130 760"/>
+<path id="tapeR" d="M1021.4 265.8C1105.0 308.4 1282 500 1282 690C1280 724 1266 744 1248 756"/>
+<path d="M556 383H820M566 391H820M566 427H820M556 435H820M592 383V435M626 383V435M752 383V435" stroke-width="2"/>
+<g transform="translate(425 400)"><circle r="134" fill="#fff"/><circle r="127" stroke-width="1.5"/><g transform="rotate(14)"><g id="reelLeft"><path fill="#fff" d="M-106.8 -56.8A121 121 0 0 1 -37.4 -115.1L-30.9 -95.1A100 100 0 0 0 -88.3 -46.9Z"/><path fill="#f8954a" d="M64.1 -102.6A121 121 0 0 1 97.9 -71.1L80.9 -58.8A100 100 0 0 0 53.0 -84.8Z"/><path fill="#fff" d="M106.8 56.8A121 121 0 0 1 -21.0 119.2L-17.4 98.5A100 100 0 0 0 88.3 46.9Z"/><circle r="88"/><circle r="79" stroke-width="1.5"/><circle r="66"/><path transform="rotate(0)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(60)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(120)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(180)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(240)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(300)" d="M-12 -66V-44H12V-66" fill="#fff"/></g></g></g><g transform="translate(950 400)"><circle r="134" fill="#fff"/><circle r="127" stroke-width="1.5"/><g transform="rotate(44)"><g id="reelRight"><path fill="#fff" d="M-106.8 -56.8A121 121 0 0 1 -37.4 -115.1L-30.9 -95.1A100 100 0 0 0 -88.3 -46.9Z"/><path fill="#f8954a" d="M64.1 -102.6A121 121 0 0 1 97.9 -71.1L80.9 -58.8A100 100 0 0 0 53.0 -84.8Z"/><path fill="#fff" d="M106.8 56.8A121 121 0 0 1 -21.0 119.2L-17.4 98.5A100 100 0 0 0 88.3 46.9Z"/><circle r="88"/><circle r="79" stroke-width="1.5"/><circle r="66"/><path transform="rotate(0)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(60)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(120)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(180)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(240)" d="M-12 -66V-44H12V-66" fill="#fff"/><path transform="rotate(300)" d="M-12 -66V-44H12V-66" fill="#fff"/></g></g></g>
+<path d="M72 258H1298M128 268H1252M128 286H1248M90 527H1290" stroke-width="1.5"/>
+<path d="M76 205H108V222H76M76 254H108V270H76M76 280H108V290H76M1296 198H1266V214H1296M1296 248H1266V262H1296M1296 276H1266V288H1296"/>
+<rect x="115" y="525" width="1144" height="96" rx="18" fill="#fff" stroke-width="3"/><rect x="124" y="534" width="1126" height="78" rx="12" stroke-width="1.5"/>
+<text id="label" x="170" y="595" font-family="Kalam,cursive" font-size="62" fill="#16161a" stroke="none">drop a track here</text>
+<rect x="1162" y="541" width="54" height="56" rx="3" stroke-width="3"/><text x="1189" y="584" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="44" fill="#16161a" stroke="none">A</text>
+<path d="M75 588Q90 574 108 596L166 678Q176 698 154 698L80 618ZM88 602L158 690" fill="#fff"/>
+<path d="M1300 580Q1285 566 1267 588L1212 668Q1202 690 1224 692L1298 610ZM1286 594L1220 682" fill="#fff"/>
+<circle cx="108" cy="712" r="15" fill="#fff"/><circle cx="1268" cy="708" r="16" fill="#fff"/>
+<rect x="118" y="678" width="106" height="104" rx="6"/>
+<circle cx="182" cy="768" r="56"/><circle cx="182" cy="768" r="48" stroke-width="1.5"/><circle cx="182" cy="768" r="24"/><circle cx="182" cy="768" r="9" fill="#16161a" stroke="none"/><circle cx="1195" cy="763" r="56"/><circle cx="1195" cy="763" r="48" stroke-width="1.5"/><circle cx="1195" cy="763" r="24"/><circle cx="1195" cy="763" r="9" fill="#16161a" stroke="none"/>
+<path d="M245 843L288 662Q292 645 312 645H1072Q1090 645 1095 662L1136 843Z" fill="#fff" stroke-width="3"/>
+<path d="M266 836L304 657H1079L1116 836Z" fill="url(#mesh)" stroke-width="1.5"/>
+<circle cx="383" cy="803" r="29" fill="#fff" stroke-width="3"/><circle cx="383" cy="803" r="23" stroke-width="1.5"/><circle cx="510" cy="780" r="27" fill="#fff" stroke-width="3"/><circle cx="510" cy="780" r="21" stroke-width="1.5"/><circle cx="866" cy="778" r="27" fill="#fff" stroke-width="3"/><circle cx="866" cy="778" r="21" stroke-width="1.5"/><circle cx="992" cy="798" r="29" fill="#fff" stroke-width="3"/><circle cx="992" cy="798" r="23" stroke-width="1.5"/>
+<path d="M560 772H578M804 772H818" stroke-width="7"/>
+<path d="M268 843V854H438V843"/><path d="M484 843V854H546V843"/><path d="M597 843V854H781V843"/><path d="M842 843V854H896V843"/><path d="M940 843V854H1112V843"/>
+<circle cx="99" cy="93" r="24" fill="#fff"/><circle cx="99" cy="93" r="14"/><circle cx="1269" cy="91" r="24" fill="#fff"/><circle cx="1269" cy="91" r="14"/><circle cx="92" cy="807" r="24" fill="#fff"/><circle cx="92" cy="807" r="14"/><circle cx="1285" cy="803" r="24" fill="#fff"/><circle cx="1285" cy="803" r="14"/>
+</svg>
         </div>
 
-        <div class="progress-container" id="progressContainer" hidden>
-          <div class="progress-track" role="progressbar" id="progressBar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-fill" id="progressFill"></div>
+        <section class="tempo" id="tempo" data-state="empty" aria-label="Tempo">
+          <svg class="metronome" viewBox="0 0 216 232" aria-hidden="true">
+            <path d="M82 8H134L178 204H38Z" />
+            <path d="M89 20H127L160 172H56Z" />
+            <path d="M30 204H186V218H30Z" />
+            <path d="M42 218v8h18v-8M156 218v8h18v-8" />
+            <g class="ticks"><path d="M98 60h20"/><path d="M103 73h10"/><path d="M98 86h20"/><path d="M103 99h10"/><path d="M98 112h20"/><path d="M103 125h10"/><path d="M98 138h20"/><path d="M103 151h10"/></g>
+            <path d="M172 176h12M194 166v20" />
+            <circle cx="194" cy="176" r="10" />
+            <g id="needle" transform="rotate(14 108 184)">
+              <path class="arm" d="M108 184V14" />
+              <path class="weight" d="M96 56H120L116 78H100Z" />
+            </g>
+            <circle class="pivot" cx="108" cy="184" r="8" />
+          </svg>
+          <div class="readout">
+            <p class="bpm" id="bpm"></p>
+            <p class="spec unit">Beats per minute</p>
+            <p class="message" id="tempoMessage">Add a track to get its tempo</p>
+            <button type="button" id="pick">
+              <span class="disc" aria-hidden="true">
+                <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V6M7 11l5-5 5 5"/></svg>
+                <svg class="ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.8 3.8 7.2-8"/></svg>
+              </span>
+              <span id="pickText">Choose a file</span>
+            </button>
+            <noscript><p class="message">Turn on JavaScript to analyse a track.</p></noscript>
           </div>
-          <p class="progress-status" id="progressStatus">Processing…</p>
-        </div>
-
-        <div class="result-row" id="resultRow" hidden>
-          <div class="result" id="result">
-            <p class="result-label">Detected tempo</p>
-            <p class="result-bpm" id="resultBpm">—</p>
-            <p class="result-beats" id="resultBeats"></p>
-            <dl class="result-meta" id="resultMeta" aria-label="Track info">
-              <div class="result-meta-item"><dt>Duration</dt><dd id="resultDuration">—</dd></div>
-              <div class="result-meta-item"><dt>Sample rate</dt><dd id="resultSampleRate">—</dd></div>
-              <div class="result-meta-item"><dt>Channels</dt><dd id="resultChannels">—</dd></div>
-            </dl>
+          <div class="tools">
+            <button type="button" id="half" aria-label="Half tempo" disabled>½</button>
+            <label class="check"><input type="checkbox" id="clickTrack" />Click track</label>
+            <button type="button" id="double" aria-label="Double tempo" disabled>2×</button>
           </div>
-          <div id="audioVisualizerMount"></div>
-        </div>
+        </section>
+      </div>
+      <p class="sr-only" id="announce" role="status"></p>
 
-        <div class="status" id="status" role="status" aria-live="polite" hidden></div>
-        <div class="error" id="error" role="alert" hidden></div>
-      </main>
-    </div>
+      <dl class="data">
+        <div><dt class="spec">Length</dt><dd id="metaLength">—</dd></div>
+        <div><dt class="spec">Decoded at</dt><dd id="metaRate">—</dd></div>
+        <div><dt class="spec">Channels</dt><dd id="metaChannels">—</dd></div>
+        <div><dt class="spec">Beats found</dt><dd id="metaBeats">—</dd></div>
+      </dl>
+
+      <section class="player" aria-label="Player">
+        <audio id="audio" preload="metadata"></audio>
+        <div class="group transport">
+          <button type="button" class="icon" id="back" aria-label="Back 10 seconds" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M11 6L4 12l7 6V6zM20 6l-7 6 7 6V6z"/></svg></button>
+          <button type="button" class="icon" id="play" aria-label="Play" disabled><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg></button>
+          <button type="button" class="icon" id="forward" aria-label="Forward 10 seconds" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M13 6l7 6-7 6V6zM4 6l7 6-7 6V6z"/></svg></button>
+        </div>
+        <div class="progress">
+          <span class="time" id="position">0:00</span>
+          <div class="wave">
+            <svg viewBox="0 0 520 28" preserveAspectRatio="none" aria-hidden="true">
+              <clipPath id="playedClip"><rect id="barsPlayedClip" x="0" y="0" width="0" height="28" /></clipPath>
+              <g id="bars"></g>
+              <g id="barsPlayed" clip-path="url(#playedClip)"></g>
+            </svg>
+            <div id="markers" aria-hidden="true"></div>
+            <b id="playhead" aria-hidden="true" hidden></b>
+            <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Playback position" disabled />
+            <p id="reading" hidden>Reading the new file…</p>
+          </div>
+          <span class="time" id="length">0:00</span>
+        </div>
+        <div class="group tail">
+          <div class="volume">
+            <button type="button" class="icon" id="volumeToggle" aria-label="Volume" aria-expanded="false" aria-controls="volumePop"><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6"/></svg><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9l5 6M21 9l-5 6"/></svg></button>
+            <div class="pop" id="volumePop">
+              <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume" aria-orientation="vertical" />
+              <button type="button" class="icon" id="mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9l5 6M21 9l-5 6"/></svg></button>
+            </div>
+          </div>
+          <button type="button" class="icon" id="eject" title="Choose file"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 19h14"/></svg><span class="sr-only" id="choose">Choose file</span></button>
+        </div>
+      </section>
+
+      <p class="note"><span class="formats">MP3, WAV, FLAC, OGG, M4A or WebM up to 15 MB.</span> <span id="markerNote"></span> <span>Analysed in this browser, not uploaded.</span></p>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
