@@ -42,7 +42,6 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let requestId = 0; // numbers each chosen file; the latest one that can be read wins
 let appliedId = 0; // the request now on screen
-let failedId = 0; // the latest request that could not be read
 let pending = 0; // files still being read
 let loadId = 0; // results of analysis for a replaced track are ignored
 let worker = null;
@@ -132,19 +131,30 @@ function applyPanel(state, message) {
   $("bpm").textContent = state === "result" ? Math.round(track.bpm * factor) : "";
 }
 
+/** Downloads a module on first use, and tries again next time if that failed. */
+function lazy(load) {
+  let module = null;
+  const get = () => {
+    module ??= load().catch((error) => {
+      module = null;
+      throw error;
+    });
+    return module;
+  };
+  get.started = () => module !== null;
+  return get;
+}
+const loadToasts = lazy(() => import("./toasts.js"));
+const loadDialog = lazy(() => import("./replace-dialog.js"));
+
+/** File errors are toasts; an empty message clears the one showing. */
 function showError(message) {
-  if (!message && document.activeElement === $("dismiss")) $("eject").focus();
-  // The region stays in the page and only its text changes, so screen readers announce it.
-  const box = $("errorBox");
-  const height = box.getBoundingClientRect().height;
-  $("error").textContent = message;
-  // The text goes at once, so hold the box's height open while it closes.
-  if (!message && height > 4 && !reducedMotion.matches) {
-    box.animate?.(
-      [{ height: `${height}px`, marginBottom: "16px", borderWidth: "1.5px", opacity: 1 }, { height: "0px", marginBottom: "0px", borderWidth: "1.5px", opacity: 0 }],
-      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-  }
+  if (!message && !loadToasts.started()) return; // nothing has been shown
+  loadToasts().then(
+    (module) => module.showError(message, () => $("eject").focus()),
+    // The toast could not be downloaded; the browser's own message will do.
+    () => message && window.alert(message),
+  );
 }
 
 function showTempo() {
@@ -319,7 +329,6 @@ function reset() {
   $("announce").textContent = "";
   drawMarkers();
   setPlayerEnabled(false);
-  showError("");
 }
 
 function problemWith(file) {
@@ -393,7 +402,7 @@ async function loadFile(file) {
   try {
     buffer = await decode(file);
   } catch {
-    failedId = Math.max(failedId, mine);
+    // reported below
   }
   pending -= 1;
   if (!pending) $("reading").hidden = true;
@@ -412,9 +421,7 @@ async function loadFile(file) {
   appliedId = mine;
 
   const current = ++loadId;
-  const laterError = failedId > mine ? $("error").textContent : "";
-  reset();
-  showError(laterError);
+  reset(); // leaves any error showing: it belongs to a file chosen after this one
   setLabel(file.name);
   $("trackName").textContent = `Loaded track: ${file.name}`;
   setChooseLabel("Replace file");
@@ -457,22 +464,14 @@ async function loadFile(file) {
 
 // The cassette is a pointer shortcut only; keyboard users have the "Choose file" button.
 /* A new track would cut off the one playing, so ask first. */
-let warning = null;
-const loadWarning = () => {
-  warning ??= import("./replace-warning.js").catch((error) => {
-    warning = null;
-    throw error;
-  });
-  return warning;
-};
 function unlessPlaying(proceed) {
   if (audio.paused) {
     proceed();
     return;
   }
-  loadWarning().then(
+  loadDialog().then(
     ({ askToReplace }) => askToReplace(proceed),
-    // The warning could not be downloaded; the browser's own question will do.
+    // The dialog could not be downloaded; the browser's own question will do.
     () => window.confirm("A song is playing. Replace it with another track?") && proceed(),
   );
 }
@@ -480,10 +479,6 @@ const chooseFile = () => unlessPlaying(() => fileInput.click());
 $("eject").addEventListener("click", chooseFile);
 $("pick").addEventListener("click", () => {
   if ($("pick").getAttribute("aria-disabled") !== "true") chooseFile();
-});
-$("dismiss").addEventListener("click", () => {
-  showError("");
-  $("eject").focus();
 });
 cassette.title = "Choose an audio file, or drop one here";
 cassette.addEventListener("click", chooseFile);
@@ -618,7 +613,7 @@ function setPlaying(playing) {
 }
 audio.addEventListener("play", () => {
   setPlaying(true);
-  loadWarning().catch(() => {}); // fetched ahead, so the warning appears at once
+  loadDialog().catch(() => {}); // fetched ahead, so the question appears at once
 });
 audio.addEventListener("pause", () => setPlaying(false));
 audio.addEventListener("loadedmetadata", () => {

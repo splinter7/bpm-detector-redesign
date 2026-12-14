@@ -46,7 +46,7 @@ Rejected:
 - **Narrow screens:** one column (cassette, tempo, data, note) with the player pinned to the bottom.
 - The cassette stays the largest object. It shrinks in short windows.
 - The player is one slim rounded bar modelled on the user's playlist app: transport, waveform with beat dots, volume and replace. On narrow screens the waveform takes its own row.
-- An error message sits in the page above the content, never floating over controls.
+- A file error is a Sonner toast at the top of the screen; it stays until dismissed or another file is chosen.
 
 **Chosen layout** (user's choice, from static mockups): side by side with the docked player bar.
 
@@ -54,7 +54,7 @@ Rejected: a single 500px column (put the BPM below the fold and made the cassett
 
 ## Rules
 
-- Ink outlines, flat fills. No decorative gradients, grain or sparkles. Only floating things have a shadow: the player bar, the volume popup and the replace warning.
+- Ink outlines, flat fills. No decorative gradients, grain or sparkles. Only floating things have a shadow: the player bar, the volume popup, file error toasts and the replace dialog.
 - Cobalt marks action and liveness: primary button, played part of the waveform, focus ring.
 - Rust marks the beat: metronome needle and beat dots.
 - Reel orange is a fill only: inside the cassette drawing, the metronome weight and the loading bar. Never text.
@@ -69,7 +69,7 @@ Rejected: a single 500px column (put the BPM below the fold and made the cassett
 
 ## Behaviour
 
-- Choosing or dropping a new track while one is playing asks first, in a warning at the top of the screen: "Keep playing" (focused) or "Replace". It waits for an answer; Escape keeps playing. While paused, nothing is asked.
+- Choosing or dropping a new track while one is playing asks first, in a blocking dialog in the middle of the screen: "Keep playing" (focused) or "Replace". It waits for an answer; Escape keeps playing. While paused, nothing is asked.
 
 - Changing content eases in (a short fade, with a small rise in the tempo panel); the metronome glides between sizes. With reduced motion, fades only.
 - Every control shares one hover feel: it eases in over 0.2s and out over 0.35s, and dips slightly when pressed. Nothing snaps. New controls follow it.
