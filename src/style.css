@@ -15,7 +15,6 @@
   --ink-raised: #33333a;
   --panel-radius: 12px;
   --gap: 16px;
-  interpolate-size: allow-keywords; /* lets the error box open and close by height */
   --hover-in: 0.2s;
   --hover-out: 0.35s;
   --settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -78,15 +77,6 @@ button {
 button:hover:not(:disabled, [aria-disabled="true"]) { transition-duration: var(--hover-in); }
 button:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.94); transition-duration: 0.08s; }
 :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-
-/* In the page, not floating over it, so it can never cover a control. */
-#errorBox {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--gap); padding: 2px 4px 2px 14px;
-  border: 1.5px solid var(--rust); border-radius: 8px; color: var(--rust-deep); background: var(--surface);
-}
-#errorBox { height: auto; overflow: hidden; transition: height 0.3s var(--settle), margin 0.3s var(--settle), opacity 0.3s ease; }
-#errorBox:has(#error:empty) { margin: 0; padding-block: 0; border-width: 0; height: 0; opacity: 0; }
-#errorBox:has(#error:empty) button { display: none; }
 
 .stage { display: grid; grid-template-columns: var(--cw) minmax(0, 1fr); gap: var(--gap); }
 #cassette { align-self: center; cursor: pointer; transition: transform 0.2s ease; }
@@ -266,6 +256,42 @@ body:not(:has(.tempo[data-state="empty"])) .formats { display: none; }
 @keyframes fade { from { opacity: 0; } }
 ::selection { background: var(--cobalt); color: #fff; }
 
+/* Toasts report file errors. Sonner brings its own styles; these bring them into line with DESIGN.md. */
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] {
+  padding: 14px 8px 14px 16px; font-family: Inter, system-ui, sans-serif; color: var(--rust-deep);
+  background: var(--surface); border: 1px solid var(--rust); border-radius: var(--panel-radius);
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-icon] { color: var(--rust); }
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-content] { flex: 1; }
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-close-button] {
+  position: static; order: 1; flex: none; width: 36px; height: 36px; transform: none;
+  border: 0; border-radius: 50%; color: var(--ink); background: transparent;
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-close-button]:hover { background: rgb(22 22 26 / 0.06); }
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-close-button] svg { width: 16px; height: 16px; }
+[data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-close-button]:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 0; box-shadow: none; }
+@media (pointer: coarse) {
+  [data-sonner-toaster] [data-sonner-toast].app-toast[data-styled="true"] [data-close-button] { width: 44px; height: 44px; }
+}
+
+/* The question asked before a new track cuts off the playing one. It blocks the page. */
+.replace-overlay { position: fixed; inset: 0; z-index: 10; background: rgb(22 22 26 / 0.45); }
+.replace-dialog {
+  position: fixed; top: 50%; left: 50%; z-index: 11; translate: -50% -50%; width: min(360px, calc(100vw - 32px));
+  padding: 20px; border-radius: var(--panel-radius); background: var(--surface); box-shadow: 0 12px 32px rgb(22 22 26 / 0.18);
+}
+.replace-title { font-size: 16px; font-weight: 600; }
+.replace-text { margin-top: 4px; color: var(--muted); }
+.replace-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.replace-actions .primary { border-color: var(--cobalt); color: #fff; background: var(--cobalt); }
+.replace-actions button:hover { background: #f0f0ec; }
+.replace-actions .primary:hover { background: var(--cobalt-deep); }
+.replace-overlay[data-state="open"] { animation: fade 0.2s ease; }
+.replace-dialog[data-state="open"] { animation: arrive 0.3s var(--settle); }
+.replace-overlay[data-state="closed"],
+.replace-dialog[data-state="closed"] { animation: leave 0.15s ease forwards; }
+@keyframes leave { to { opacity: 0; } }
+
 /* Narrow screens: one column, with the player pinned to the bottom. */
 @media (max-width: 900px) {
   :root { --cw: min(440px, calc(100vw - 28px)); --page: var(--cw); }
@@ -288,12 +314,12 @@ body:not(:has(.tempo[data-state="empty"])) .formats { display: none; }
   .pop { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #cassette,
-  #errorBox { transition: none; }
+  #cassette { transition: none; }
   .tempo[data-state="result"] :is(.bpm, .unit, .tools),
   .tempo:is([data-state="empty"], [data-state="none"]) .message,
   .tempo:is([data-state="empty"], [data-state="busy"]) #pick { animation-name: fade; }
   #cassette.dragover { transform: none; }
+  .replace-dialog[data-state="open"] { animation-name: fade; }
   /* No travel or spin: the states simply swap. */
   .disc::before,
   .arrow,
