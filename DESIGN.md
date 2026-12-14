@@ -54,7 +54,7 @@ Rejected: a single 500px column (put the BPM below the fold and made the cassett
 
 ## Rules
 
-- Ink outlines, flat fills. No decorative gradients, grain or sparkles. The player bar is the only thing with a shadow.
+- Ink outlines, flat fills. No decorative gradients, grain or sparkles. Only floating things have a shadow: the player bar, the volume popup and the replace warning.
 - Cobalt marks action and liveness: primary button, played part of the waveform, focus ring.
 - Rust marks the beat: metronome needle and beat dots.
 - Reel orange is a fill only: inside the cassette drawing, the metronome weight and the loading bar. Never text.
@@ -68,6 +68,8 @@ Rejected: a single 500px column (put the BPM below the fold and made the cassett
 - The cassette follows the supplied illustration: clear shell, low label across the reels, long tape curves, fine mesh, finely wound tape in pale grey. Side A. No third-party brand names.
 
 ## Behaviour
+
+- Choosing or dropping a new track while one is playing asks first, in a warning at the top of the screen: "Keep playing" (focused) or "Replace". It waits for an answer; Escape keeps playing. While paused, nothing is asked.
 
 - Changing content eases in (a short fade, with a small rise in the tempo panel); the metronome glides between sizes. With reduced motion, fades only.
 - Every control shares one hover feel: it eases in over 0.2s and out over 0.35s, and dips slightly when pressed. Nothing snaps. New controls follow it.

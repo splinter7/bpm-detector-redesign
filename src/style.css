@@ -266,6 +266,30 @@ body:not(:has(.tempo[data-state="empty"])) .formats { display: none; }
 @keyframes fade { from { opacity: 0; } }
 ::selection { background: var(--cobalt); color: #fff; }
 
+/* The warning shown when a new track would cut off the playing one. Sonner brings its own
+   styles; these bring it into line with DESIGN.md. */
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] {
+  flex-wrap: wrap; justify-content: flex-end; row-gap: 12px; padding: 14px 16px; font-family: Inter, system-ui, sans-serif;
+  color: var(--ink); background: var(--surface); border: 1px solid rgb(22 22 26 / 0.09); border-radius: var(--panel-radius);
+}
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-icon] { align-self: flex-start; margin-top: 1px; color: var(--rust); }
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-content] { flex: 1 0 calc(100% - 40px); }
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-description] { color: var(--muted); }
+/* The buttons take their own row. */
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-cancel] { margin-left: auto; }
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-button] {
+  min-height: 36px; margin: 0; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--ink); background: var(--surface);
+  transition: background-color var(--hover-out) ease, transform 0.25s var(--settle);
+}
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-button]:hover { background: #f0f0ec; transition-duration: var(--hover-in); }
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-action] { border-color: var(--cobalt); color: #fff; background: var(--cobalt); }
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-action]:hover { background: var(--cobalt-deep); }
+[data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-button]:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; box-shadow: none; }
+@media (pointer: coarse) {
+  [data-sonner-toaster] [data-sonner-toast].replace-toast[data-styled="true"] [data-button] { min-height: 44px; }
+}
+
 /* Narrow screens: one column, with the player pinned to the bottom. */
 @media (max-width: 900px) {
   :root { --cw: min(440px, calc(100vw - 28px)); --page: var(--cw); }

@@ -456,7 +456,27 @@ async function loadFile(file) {
 /* ---------- Controls ---------- */
 
 // The cassette is a pointer shortcut only; keyboard users have the "Choose file" button.
-const chooseFile = () => fileInput.click();
+/* A new track would cut off the one playing, so ask first. */
+let warning = null;
+const loadWarning = () => {
+  warning ??= import("./replace-warning.js").catch((error) => {
+    warning = null;
+    throw error;
+  });
+  return warning;
+};
+function unlessPlaying(proceed) {
+  if (audio.paused) {
+    proceed();
+    return;
+  }
+  loadWarning().then(
+    ({ askToReplace }) => askToReplace(proceed),
+    // The warning could not be downloaded; the browser's own question will do.
+    () => window.confirm("A song is playing. Replace it with another track?") && proceed(),
+  );
+}
+const chooseFile = () => unlessPlaying(() => fileInput.click());
 $("eject").addEventListener("click", chooseFile);
 $("pick").addEventListener("click", () => {
   if ($("pick").getAttribute("aria-disabled") !== "true") chooseFile();
@@ -496,7 +516,10 @@ window.addEventListener("drop", (event) => {
   dragDepth = 0;
   setDragging(false);
   const file = event.dataTransfer.files[0];
-  if (file) loadFile(file);
+  if (!file) return;
+  // A file that cannot load leaves the song alone, so there is nothing to ask about.
+  if (problemWith(file)) loadFile(file);
+  else unlessPlaying(() => loadFile(file));
 });
 
 playButton.addEventListener("click", () => {
@@ -593,7 +616,10 @@ function setPlaying(playing) {
   if (playing && !frame) loop();
   else render();
 }
-audio.addEventListener("play", () => setPlaying(true));
+audio.addEventListener("play", () => {
+  setPlaying(true);
+  loadWarning().catch(() => {}); // fetched ahead, so the warning appears at once
+});
 audio.addEventListener("pause", () => setPlaying(false));
 audio.addEventListener("loadedmetadata", () => {
   drawMarkers();
